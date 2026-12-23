@@ -105,7 +105,7 @@ static int32_t intrinsic_dot(const int32_t *a, const int32_t *b, int n) {
         vint32m1_t va = __riscv_vle32_v_i32m1(VLP(a + i), vl);
         vint32m1_t vb = __riscv_vle32_v_i32m1(VLP(b + i), vl);
         vint32m1_t vp = __riscv_vmul_vv_i32m1(va, vb, vl);
-        acc = __riscv_vadd_vv_i32m1(acc, vp, vl);
+        acc = __riscv_vadd_vv_i32m1_tu(acc, acc, vp, vl);
         i += vl;
     }
 
@@ -125,7 +125,7 @@ static int32_t intrinsic_vmax(const int32_t *a, int n) {
     for (int i = 0; i < n; ) {
         size_t vl = __riscv_vsetvl_e32m1(n - i);
         vint32m1_t va = __riscv_vle32_v_i32m1(VLP(a + i), vl);
-        acc = __riscv_vmax_vv_i32m1(acc, va, vl);
+        acc = __riscv_vmax_vv_i32m1_tu(acc, acc, va, vl);
         i += vl;
     }
 
@@ -196,7 +196,7 @@ static int32_t asm_vsum(const int32_t *a, int n) {
     while (remaining > 0) {
         int vl;
         asm volatile (
-            "vsetvli %0, %1, e32, m1, ta, ma"
+            "vsetvli %0, %1, e32, m1, tu, ma"
             : "=r"(vl)
             : "r"(remaining)
         );
